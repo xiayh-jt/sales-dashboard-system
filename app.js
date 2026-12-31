@@ -157,6 +157,7 @@
       sourceBadge.textContent = "纯演示数据";
       sidebarSource.textContent = "演示环境";
     }
+    document.body.classList.toggle("shared-view", sharedView);
     importButton.disabled = sharedView;
     restoreButton.hidden = !hasImportedData || sharedView;
   }
@@ -328,8 +329,7 @@
       clearFilters();
       updateSourceLabels();
       updateDashboard();
-      shareUrlInput.value = window.location.href;
-      shareOutput.hidden = false;
+      shareOutput.hidden = true;
       showImportFeedback("此页面通过分享链接只读展示数据。链接中包含完整记录，任何拿到链接的人都能查看。", false);
     } catch (error) {
       showImportFeedback((error instanceof Error ? error.message : "无法读取分享链接。") + " 当前显示虚构演示数据。", true);
@@ -443,7 +443,14 @@
   document.querySelectorAll(".nav-link[href^='#']").forEach(function (link) {
     link.addEventListener("click", function (event) {
       event.preventDefault();
-      document.getElementById(link.getAttribute("href").slice(1)).scrollIntoView();
+      const targetId = link.getAttribute("href").slice(1);
+      document.getElementById(targetId).scrollIntoView({ behavior: "smooth", block: "start" });
+      document.querySelectorAll(".nav-link").forEach(function (item) {
+        const active = item === link;
+        item.classList.toggle("active", active);
+        if (active) item.setAttribute("aria-current", "page");
+        else item.removeAttribute("aria-current");
+      });
     });
   });
   document.querySelector(".brand").addEventListener("click", function (event) {
