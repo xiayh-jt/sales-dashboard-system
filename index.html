@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <meta name="description" content="使用虚构数据演示的销售经营看板原型">
+    <title>销售经营看板 · 演示原型</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="dashboard-data.js" defer></script>
+    <script src="csv-import.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="主导航">
+        <a class="brand" href="#" aria-label="销售看板首页">
+          <span class="brand-mark" aria-hidden="true">S</span>
+          <span class="brand-copy"><strong>销售看板</strong><small>SALES OVERVIEW</small></span>
+        </a>
+        <div class="nav-caption">工作空间</div>
+        <nav>
+          <a class="nav-link active" href="#overview" aria-current="page">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>
+            <span>经营总览</span>
+          </a>
+          <a class="nav-link" href="#records">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v6h6M9 13h6M9 17h6"/></svg>
+            <span>销售记录</span>
+          </a>
+        </nav>
+        <div class="sidebar-bottom">
+          <span class="demo-indicator"><i></i><span id="sidebar-source">演示环境</span></span>
+          <p>导入文件仅在本地处理</p>
+        </div>
+      </aside>
+
+      <main id="overview" class="main-content">
+        <header class="topbar">
+          <div class="breadcrumb"><span>工作空间</span><b>/</b><strong>经营总览</strong></div>
+          <div class="topbar-right">
+            <span class="demo-badge"><i></i><span id="source-badge">纯演示数据</span></span>
+            <div class="avatar" aria-label="演示用户">演</div>
+          </div>
+        </header>
+
+        <div class="page-content">
+          <section class="page-heading">
+            <div>
+              <p class="eyebrow">SALES PERFORMANCE</p>
+              <h1>经营总览</h1>
+              <p class="page-subtitle">跟踪合同与回款表现，快速了解业务进展。</p>
+            </div>
+            <div class="heading-actions">
+              <div id="data-source-label" class="updated-label"><span class="live-dot"></span><span id="source-label">虚构演示数据 · 2026 年 1–6 月</span></div>
+              <div class="data-actions">
+                <button id="download-template" class="secondary-button" type="button">下载 CSV 模板</button>
+                <button id="import-button" class="primary-button" type="button">导入 CSV</button>
+                <button id="share-link" class="secondary-button" type="button">生成浏览链接</button>
+                <button id="restore-demo" class="secondary-button restore-button" type="button" hidden>恢复演示数据</button>
+                <input id="csv-file" type="file" accept=".csv,text/csv" hidden>
+              </div>
+              <span class="data-import-hint">支持 UTF-8 CSV；Excel 请先另存为 CSV</span>
+              <span id="share-hint" class="data-import-hint share-hint">分享链接包含当前数据且没有访问控制；仅分享脱敏数据，并部署到同事可访问的网址后使用。</span>
+              <div id="share-output" class="share-output" hidden>
+                <label for="share-url">分享链接（数据包含在链接中）</label>
+                <div class="share-copy-row">
+                  <input id="share-url" type="text" readonly aria-label="生成的分享链接">
+                  <button id="copy-share-link" class="secondary-button" type="button">复制链接</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <div class="notice" role="note">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6.2h.01"/></svg>
+            <span><strong>数据说明：</strong>CSV 在浏览器中临时读取，不会上传或保存；导入会替换当前列表，刷新后恢复演示数据。分享链接内含完整记录且无权限控制，仅分享脱敏数据。</span>
+          </div>
+          <div id="import-feedback" class="import-feedback" role="status" aria-live="polite" hidden></div>
+
+          <section class="filters" aria-label="筛选销售记录">
+            <div class="filter-title">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M5.5 10h9M8 15h4"/></svg>
+              <span>筛选数据</span>
+            </div>
+            <label class="select-wrap">
+              <span class="sr-only">月份</span>
+              <select id="month-filter" aria-label="按月份筛选">
+                <option value="all">全部月份</option>
+              </select>
+            </label>
+            <label class="select-wrap">
+              <span class="sr-only">合同状态</span>
+              <select id="status-filter" aria-label="按合同状态筛选">
+                <option value="all">全部状态</option>
+                <option value="执行中">执行中</option>
+                <option value="已完成">已完成</option>
+                <option value="待签约">待签约</option>
+              </select>
+            </label>
+            <label class="search-wrap">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.8"/><path d="m13 13 4 4"/></svg>
+              <input id="search-filter" type="search" placeholder="搜索项目、客户或产品" aria-label="搜索项目、客户或产品">
+            </label>
+            <button id="reset-filters" class="reset-button" type="button">重置筛选</button>
+          </section>
+
+          <section class="metrics-grid" aria-label="关键经营指标">
+            <article class="metric-card">
+              <div class="metric-top"><span class="metric-label">合同报价总额</span><span class="metric-icon purple">¥</span></div>
+              <div class="metric-value"><strong id="quoted-total">—</strong><span>万元</span></div>
+              <div class="metric-foot"><span>当前筛选范围内</span><span class="metric-foot-dot purple-dot"></span></div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-top"><span class="metric-label">实际到账金额</span><span class="metric-icon green">↗</span></div>
+              <div class="metric-value"><strong id="received-total">—</strong><span>万元</span></div>
+              <div class="metric-foot"><span>当前筛选范围内</span><span class="metric-foot-dot green-dot"></span></div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-top"><span class="metric-label">回款完成率</span><span class="metric-icon blue">%</span></div>
+              <div class="metric-value"><strong id="collection-rate">—</strong><span>%</span></div>
+              <div class="metric-foot"><span>到账金额 ÷ 报价总额</span><span class="metric-foot-dot blue-dot"></span></div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-top"><span class="metric-label">项目数量</span><span class="metric-icon orange">▦</span></div>
+              <div class="metric-value"><strong id="project-count">—</strong><span>个</span></div>
+              <div class="metric-foot"><span>当前筛选范围内</span><span class="metric-foot-dot orange-dot"></span></div>
+            </article>
+          </section>
+
+          <section class="panel trend-panel" aria-labelledby="trend-title">
+            <div class="panel-heading">
+              <div>
+                <h2 id="trend-title">合同与回款趋势</h2>
+                <p>按月查看报价金额与实际到账金额</p>
+              </div>
+              <div class="chart-legend" aria-label="图例">
+                <span><i class="legend-swatch quoted-swatch"></i>合同报价</span>
+                <span><i class="legend-swatch received-swatch"></i>实际到账</span>
+              </div>
+            </div>
+            <div id="trend-chart" class="chart-container" role="img" aria-label="合同报价与实际到账月度趋势图"></div>
+          </section>
+
+          <section id="records" class="panel records-panel" aria-labelledby="records-title">
+            <div class="panel-heading records-heading">
+              <div>
+                <h2 id="records-title">销售记录</h2>
+                <p id="records-subtitle">项目合同与回款明细</p>
+              </div>
+              <span id="record-count" class="record-count">0 条记录</span>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">月份</th>
+                    <th scope="col">项目 / 客户</th>
+                    <th scope="col">核心产品</th>
+                    <th scope="col" class="numeric">报价金额</th>
+                    <th scope="col" class="numeric">实际到账</th>
+                    <th scope="col">合同状态</th>
+                    <th scope="col">回款进度</th>
+                    <th scope="col">业务备注</th>
+                  </tr>
+                </thead>
+                <tbody id="records-body"></tbody>
+              </table>
+              <div id="empty-state" class="empty-state" hidden>
+                <span class="empty-icon">⌕</span>
+                <strong>没有找到匹配的记录</strong>
+                <span>试试更换筛选条件或搜索关键词。</span>
+              </div>
+            </div>
+            <div class="table-footer"><span>金额单位：万元</span><span>仅用于界面演示，不代表实际经营数据</span></div>
+          </section>
+          <footer class="page-footer">销售经营看板 <span>·</span> 演示原型 <span>·</span> 2026</footer>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>
