@@ -21,6 +21,7 @@
   let currentRecords = data.records.slice();
   let hasImportedData = false;
   let sharedView = false;
+  let sortState = { key: "month", direction: "descending" };
   const formatAmount = new Intl.NumberFormat("zh-CN", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const formatInteger = new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 0 });
   const monthNames = ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"];
@@ -222,6 +223,7 @@
 
   function renderRecords(records) {
     document.getElementById("record-count").textContent = records.length + " 条记录";
+    document.getElementById("export-records").disabled = records.length === 0;
     emptyState.hidden = records.length !== 0;
     recordsBody.innerHTML = records.map(function (record) {
       return '<tr>' +
@@ -237,6 +239,28 @@
     }).join("");
   }
 
+  function updateSortIndicators() {
+    document.querySelectorAll(".sort-button").forEach(function (button) {
+      const active = button.dataset.sort === sortState.key;
+      const header = button.closest("th");
+      header.setAttribute("aria-sort", active ? (sortState.direction === "ascending" ? "ascending" : "descending") : "none");
+      button.querySelector("span").textContent = active ? (sortState.direction === "ascending" ? "↑" : "↓") : "↕";
+    });
+  }
+
+  function sortedRecords(records) {
+    if (!sortState.key) return records;
+    const multiplier = sortState.direction === "ascending" ? 1 : -1;
+    return records.slice().sort(function (a, b) {
+      const left = a[sortState.key];
+      const right = b[sortState.key];
+      const comparison = typeof left === "number" && typeof right === "number"
+        ? left - right
+        : String(left).localeCompare(String(right), "zh-CN", { numeric: true });
+      return comparison * multiplier;
+    });
+  }
+
   function updateDashboard() {
     const filtered = data.filterRecords(currentRecords, {
       month: monthFilter.value,
@@ -245,7 +269,21 @@
     });
     renderMetrics(filtered);
     renderChart(filtered);
-    renderRecords(filtered);
+    renderRecords(sortedRecords(filtered));
+    updateSortIndicators();
+  }
+
+  function downloadCsv(records, filename) {
+    const csv = csvImport.recordsToCsv(records, { spreadsheetSafe: true });
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 0);
   }
 
   async function createShareLink() {
@@ -336,6 +374,27 @@
   monthFilter.addEventListener("change", updateDashboard);
   statusFilter.addEventListener("change", updateDashboard);
   searchFilter.addEventListener("input", updateDashboard);
+  document.querySelectorAll(".sort-button").forEach(function (button) {
+    button.addEventListener("click", function () {
+      if (sortState.key === button.dataset.sort) {
+        sortState.direction = sortState.direction === "ascending" ? "descending" : "ascending";
+      } else {
+        sortState.key = button.dataset.sort;
+        sortState.direction = "ascending";
+      }
+      updateDashboard();
+    });
+  });
+  document.getElementById("export-records").addEventListener("click", function () {
+    const filtered = data.filterRecords(currentRecords, {
+      month: monthFilter.value,
+      status: statusFilter.value,
+      search: searchFilter.value
+    });
+    if (filtered.length === 0) return;
+    downloadCsv(sortedRecords(filtered), "sales-records-" + new Date().toISOString().slice(0, 10) + ".csv");
+    showImportFeedback("已导出 " + formatInteger.format(filtered.length) + " 条当前筛选记录。", false);
+  });
   document.getElementById("reset-filters").addEventListener("click", function () {
     clearFilters();
     updateDashboard();

@@ -148,19 +148,22 @@
                 <h2 id="records-title">销售记录</h2>
                 <p id="records-subtitle">项目合同与回款明细</p>
               </div>
-              <span id="record-count" class="record-count">0 条记录</span>
+              <div class="records-tools">
+                <span id="record-count" class="record-count">0 条记录</span>
+                <button id="export-records" class="secondary-button export-button" type="button" disabled>导出当前结果</button>
+              </div>
             </div>
             <div class="table-scroll">
               <table>
                 <thead>
                   <tr>
-                    <th scope="col">月份</th>
-                    <th scope="col">项目 / 客户</th>
+                    <th scope="col" aria-sort="none"><button class="sort-button" type="button" data-sort="month" aria-label="按月份排序">月份 <span aria-hidden="true">↕</span></button></th>
+                    <th scope="col" aria-sort="none"><button class="sort-button" type="button" data-sort="project" aria-label="按项目名称排序">项目 / 客户 <span aria-hidden="true">↕</span></button></th>
                     <th scope="col">核心产品</th>
-                    <th scope="col" class="numeric">报价金额</th>
-                    <th scope="col" class="numeric">实际到账</th>
+                    <th scope="col" class="numeric" aria-sort="none"><button class="sort-button" type="button" data-sort="quotedAmount" aria-label="按报价金额排序">报价金额 <span aria-hidden="true">↕</span></button></th>
+                    <th scope="col" class="numeric" aria-sort="none"><button class="sort-button" type="button" data-sort="receivedAmount" aria-label="按实际到账金额排序">实际到账 <span aria-hidden="true">↕</span></button></th>
                     <th scope="col">合同状态</th>
-                    <th scope="col">回款进度</th>
+                    <th scope="col" aria-sort="none"><button class="sort-button" type="button" data-sort="progress" aria-label="按回款进度排序">回款进度 <span aria-hidden="true">↕</span></button></th>
                     <th scope="col">业务备注</th>
                   </tr>
                 </thead>

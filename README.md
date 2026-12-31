@@ -30,4 +30,4 @@ python -m http.server 8000
 node --test tests\dashboard-data.test.js tests\csv-import.test.js
 ```
 
-页面包含经营指标、按月合同报价与到账趋势、月份/状态/关键词筛选以及销售记录明细，布局适配桌面和窄屏设备。
+看板支持按月份、项目名、报价/到账金额和回款进度排序，可将当前筛选结果导出为 CSV；导出会对可能触发表格公式的文本字段做转义。页面适配桌面和窄屏设备。

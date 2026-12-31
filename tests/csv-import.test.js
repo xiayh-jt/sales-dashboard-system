@@ -43,6 +43,22 @@ test("serializes records as CSV that can be imported without losing special char
   assert.deepEqual(recordsFromCsv(recordsToCsv([record])), [record]);
 });
 
+test("spreadsheet-safe export escapes formula-like text without changing ordinary exports", function () {
+  const record = {
+    month: "2026-07",
+    project: "=HYPERLINK(\"https://example.invalid\",\"click\")",
+    customer: "示例客户",
+    product: "数据平台",
+    quotedAmount: 12.5,
+    receivedAmount: 4.25,
+    status: "执行中",
+    progress: 34,
+    note: "备注"
+  };
+  assert.match(recordsToCsv([record], { spreadsheetSafe: true }), /"'=HYPERLINK/);
+  assert.match(recordsToCsv([record]), /"=HYPERLINK/);
+});
+
 test("rejects malformed rows, invalid statuses, and inconsistent amounts", function () {
   assert.throws(function () { recordsFromCsv(header + "\n2026-13,项目,客户,产品,10,2,执行中,20,备注"); }, /月份格式/);
   assert.throws(function () { recordsFromCsv(header + "\n2026-07,项目,客户,产品,10,11,执行中,20,备注"); }, /不能高于/);

@@ -267,13 +267,19 @@ h1 { margin: 0; color: #202a3b; font-size: 25px; font-weight: 700; letter-spacin
 
 .records-panel { margin-bottom: 18px; }
 .records-heading { align-items: center; padding: 17px 18px 14px; }
+.records-tools { display: flex; align-items: center; gap: 8px; }
 .record-count { padding: 5px 9px; border-radius: 5px; background: #f5f6fa; color: #8390a3; font-size: 10px; }
+.export-button { min-height: 28px; padding: 0 9px; font-size: 9px; }
 .table-scroll { overflow-x: auto; }
 table { width: 100%; min-width: 760px; border-collapse: collapse; text-align: left; }
 thead { background: #f8f9fc; }
 th { height: 37px; padding: 0 12px; color: #8993a3; font-size: 10px; font-weight: 500; white-space: nowrap; }
 th:first-child, td:first-child { padding-left: 18px; }
 th:last-child, td:last-child { padding-right: 18px; }
+.sort-button { padding: 4px 0; border: 0; background: transparent; color: inherit; cursor: pointer; font-size: inherit; font-weight: inherit; white-space: nowrap; }
+.sort-button span { margin-left: 3px; color: #b1b8c4; }
+.sort-button:hover, .sort-button:focus-visible { color: #6051d2; }
+th[aria-sort="ascending"] .sort-button span, th[aria-sort="descending"] .sort-button span { color: #6758dc; }
 td { height: 55px; padding: 7px 12px; border-top: 1px solid #f0f2f6; color: #637084; font-size: 10px; white-space: nowrap; }
 tbody tr:hover { background: #fcfcff; }
 .numeric { text-align: right; }
@@ -362,6 +368,8 @@ td.numeric { color: #465267; font-variant-numeric: tabular-nums; }
   .chart-legend { gap: 9px; font-size: 9px; }
   .chart-container { height: 160px; margin-top: 12px; }
   .records-heading { padding: 14px 12px 12px; }
+  .records-tools { flex-wrap: wrap; justify-content: flex-end; gap: 5px; }
+  .export-button { min-height: 27px; padding: 0 7px; }
   .record-count { padding: 4px 6px; font-size: 9px; }
   .table-footer { padding: 9px 12px; font-size: 8px; }
   .page-footer { font-size: 8px; }

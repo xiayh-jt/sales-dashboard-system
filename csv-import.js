@@ -153,10 +153,15 @@
     });
   }
 
-  function recordsToCsv(records) {
+  function recordsToCsv(records, options) {
+    const spreadsheetSafe = Boolean(options && options.spreadsheetSafe);
     const rows = [columns.map(function (column) { return column.label; })];
     records.forEach(function (record) {
-      rows.push(columns.map(function (column) { return record[column.key]; }));
+      rows.push(columns.map(function (column) {
+        const value = record[column.key];
+        if (spreadsheetSafe && typeof value === "string" && /^[\s]*[=+\-@]/.test(value)) return "'" + value;
+        return value;
+      }));
     });
     return rows.map(function (row) {
       return row.map(function (value) {
